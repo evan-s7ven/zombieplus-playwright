@@ -7,7 +7,7 @@ Repositório do projeto de testes automatizados do sistema Zombie Plus, constru�
 ## 💻 Tecnologias
 - Node.js
 - Playwright
-- Javascript
+- TypeScript
 - Faker
 - PostgreSQL
 
