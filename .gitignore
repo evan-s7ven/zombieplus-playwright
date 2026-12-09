@@ -1,0 +1,11 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+/playwright/.auth/
+/tests/support/database.ts
+/tests/support/fixtures/constants.ts
+/tests/support/fixtures/movies.json
