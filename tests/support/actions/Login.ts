@@ -1,5 +1,5 @@
 import { expect, Page } from '@playwright/test'
-import { AdminMoviesPage } from '../support/fixtures/constants'
+import { AdminMoviesPage } from '../fixtures/constants'
 
 
 export class Login {
@@ -12,7 +12,7 @@ export class Login {
     async do(login: string, password: string) {
         await this.visit()
         await this.submit(login, password)
-        await this.isLoggedIn()
+        await this.isLoggedIn('Admin')
     }
 
     async visit() {
@@ -30,9 +30,10 @@ export class Login {
         await expect(this.page.locator('span[class$="alert"]')).toHaveText(text)
     }
 
-    async isLoggedIn() {
-        await this.page.waitForLoadState('networkidle') // navegador aguarda todas as requisições
+    async isLoggedIn(username: string) {
+        const loggedUser = this.page.locator('.logged-user')
+
+        await expect(loggedUser).toHaveText(new RegExp(username))
         await expect(this.page).toHaveURL(AdminMoviesPage)
-        await expect(this.page).toHaveURL(/.*admin/)
     }
 }

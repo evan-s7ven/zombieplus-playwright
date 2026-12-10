@@ -1,8 +1,8 @@
 import { test as base, Page } from '@playwright/test';
-import { Login } from '../actions/Login'
-import { Toast } from '../actions/Components'
-import { Movies } from '../actions/Movies';
-import { Leads } from '../actions/Leads'
+import { Login } from './actions/Login'
+import { Toast } from './actions/Components'
+import { Movies } from './actions/Movies';
+import { Leads } from './actions/Leads'
 
 type AppPage = Page & {
     landingPage: Leads;
