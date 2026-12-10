@@ -1,9 +1,6 @@
 import { expect, Page } from '@playwright/test'
 
-const adminPage = 'http://localhost:3000/admin/movies'
-
-
-export class MoviesPage {
+export class Movies {
     private page: Page
 
     constructor(page: Page) {
@@ -40,15 +37,19 @@ export class MoviesPage {
             .click()
     }
 
-    async isLoggedIn() {
-        await this.page.waitForLoadState('networkidle') // navegador aguarda todas as requisições
-        await expect(this.page).toHaveURL(adminPage)
-        await expect(this.page).toHaveURL(/.*admin/)
+
+
+    async goForm() {
+        await this.page.locator('a[href$="register"]').click() //CSS Selector
+    }
+
+    async submit() {
+        await this.page.getByRole('button', { name: 'Cadastrar' }).click()
     }
 
     async create(title: string, overview: string, company: string, release_year: number) {
 
-        await this.page.locator('a[href$="register"]').click() //CSS Selector
+        await this.goForm()
         //$= É o operador de atributo que significa "termina com" 
         //^= que significa começa 
         //*= que significa contém
@@ -58,6 +59,10 @@ export class MoviesPage {
         await this.selectCompany(company)
         await this.selectYear(release_year.toString())
 
-        await this.page.getByRole('button', {name:'Cadastrar'}).click()
+        await this.submit()
+    }
+
+    async alertHaveText(target: string | RegExp | RegExp[]) {
+        await expect(this.page.locator('.alert')).toHaveText(target)
     }
 }

@@ -1,6 +1,6 @@
 import { expect, Page, Locator } from '@playwright/test'
 
-export class LandingPage {
+export class Leads {
     private page: Page
     private modal: Locator
 

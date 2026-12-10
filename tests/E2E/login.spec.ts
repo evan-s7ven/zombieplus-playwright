@@ -1,56 +1,44 @@
-import { test, expect } from '@playwright/test';
-
-import { LoginPage } from '../pages/LoginPage'
-import { Toast } from '../pages/Components'
-import { MoviesPage } from '../pages/MoviesPage';
+import { test, expect } from '../support';
 import { pageUrlAdmin, adminLogin, adminPassword, text } from '../support/fixtures/constants';
-
-let loginPage: LoginPage
-let toast: Toast
-let moviePage: MoviesPage
 
 test.beforeEach(async ({ page }) => {
     await page.goto(pageUrlAdmin)
-    loginPage = new LoginPage(page)
-    toast = new Toast(page)
-    moviePage = new MoviesPage(page)
 })
 
 test('deve logar como admin', async ({ page }) => {
-    await loginPage.visit()
-    await loginPage.submit(adminLogin,adminPassword)
-    await moviePage.isLoggedIn()
+    //To log in as an admin
+    await page.loginPage.do(adminLogin, adminPassword)
 })
 
 test('não deve logar com senha incorreta', async ({ page }) => {
-    await loginPage.visit()
-    await loginPage.submit(adminLogin,'abc123')
+    await page.loginPage.visit()
+    await page.loginPage.submit(adminLogin, 'abc123')
 
     let message = /Ocorreu um erro/
-    
-    await toast.haveText(message)
+
+    await page.toast.haveText(message)
 })
 
 test('não deve logar quando email é inválido', async ({ page }) => {
-    await loginPage.visit()
-    await loginPage.submit('www.teste.com',adminPassword)
-    await loginPage.alertsHaveText('Email incorreto')
+    await page.loginPage.visit()
+    await page.loginPage.submit('www.teste.com', adminPassword)
+    await page.loginPage.alertsHaveText('Email incorreto')
 })
 
 test('não deve logar quando email não é preenchido', async ({ page }) => {
-    await loginPage.visit()
-    await loginPage.submit('',adminPassword)
-    await loginPage.alertsHaveText(text)
+    await page.loginPage.visit()
+    await page.loginPage.submit('', adminPassword)
+    await page.loginPage.alertsHaveText(text)
 })
 
 test('não deve logar quando senha não é preenchido', async ({ page }) => {
-    await loginPage.visit()
-    await loginPage.submit(adminLogin,'')
-    await loginPage.alertsHaveText(text)
+    await page.loginPage.visit()
+    await page.loginPage.submit(adminLogin, '')
+    await page.loginPage.alertsHaveText(text)
 })
 
 test('não deve logar quando nenhum campo é preenchido', async ({ page }) => {
-    await loginPage.visit()
-    await loginPage.submit('','')
-    await loginPage.alertsHaveText([text,text])
+    await page.loginPage.visit()
+    await page.loginPage.submit('', '')
+    await page.loginPage.alertsHaveText([text, text])
 })

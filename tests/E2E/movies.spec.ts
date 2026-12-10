@@ -19,12 +19,26 @@ test.afterEach(async () => {
 test('deve poder cadastrar um novo filme', async ({ page }) => {
 
     //To log in as an admin
-    await page.loginPage.visit()
-    await page.loginPage.submit(adminLogin, adminPassword)
-    await page.moviePage.isLoggedIn()
-
+    await page.loginPage.do(adminLogin, adminPassword)
+    
     // Register a movie
     await page.moviePage.create(movie.title, movie.overview, movie.company, movie.release_year)
     await page.toast.haveText(/Cadastro realizado/)
-    // Delete
+})
+
+test('não deve cadastrar quando os campos obrigatórios não são preenchidos', async ({ page }) => {
+
+    //To log in as an admin
+    await page.loginPage.do(adminLogin, adminPassword)
+
+    //Try register a movie
+    await page.moviePage.goForm()
+    await page.moviePage.submit()
+
+    await page.moviePage.alertHaveText([
+        /informe o título/,
+        /informe a sinopse/,
+        /informe a empresa distribuidora/,
+        /informe o ano de lançamento/
+    ])
 })
