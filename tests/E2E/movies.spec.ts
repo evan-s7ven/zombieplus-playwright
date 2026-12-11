@@ -1,10 +1,11 @@
 import { test, expect } from '../support';
 import { pageUrlAdmin, adminLogin, adminPassword, text } from '../support/fixtures/constants';
 import movies from '../support/fixtures/movies.json';
+import { Movie } from '../support/fixtures/constants';
 import { executeSQL } from '../support/database';
 
 const movieList = Object.values(movies);
-let movie: (typeof movieList)[number];
+let movie: Movie
 
 test.beforeEach(async ({ page }) => {
     movie = movieList[Math.floor(Math.random() * movieList.length)];
@@ -20,10 +21,25 @@ test('deve poder cadastrar um novo filme', async ({ page }) => {
 
     //To log in as an admin
     await page.loginPage.do(adminLogin, adminPassword)
-    
+
     // Register a movie
-    await page.moviePage.create(movie.title, movie.overview, movie.company, movie.release_year)
+    await page.moviePage.create(movie)
     await page.toast.haveText(/Cadastro realizado/)
+})
+
+test('não deve poder cadastrar um filme duplicado', async ({ page }) => {
+
+    //To log in as an admin
+    await page.loginPage.do(adminLogin, adminPassword)
+
+    // Register a movie
+    await page.moviePage.create(movie)
+    await page.toast.haveText(/Cadastro realizado/)
+    await page.toast.waitToDisappear()
+
+    //Duplicate
+    await page.moviePage.create(movie)
+    await page.toast.haveText(/já encontra-se cadastrado/)
 })
 
 test('não deve cadastrar quando os campos obrigatórios não são preenchidos', async ({ page }) => {
