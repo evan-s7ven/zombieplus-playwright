@@ -9,4 +9,4 @@ node_modules/
 /tests/support/database.ts
 /tests/support/fixtures/constants.ts
 /tests/support/fixtures/movies.json
-/tests/support/fixtures/movies-cover/
+/tests/support/fixtures/covers/movies/
