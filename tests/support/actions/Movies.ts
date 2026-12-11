@@ -1,4 +1,5 @@
 import { expect, Page } from '@playwright/test'
+import { Movie } from '../fixtures/constants'
 
 export class Movies {
     private page: Page
@@ -9,7 +10,9 @@ export class Movies {
 
     private async selectCompany(company: string) {
         // O id pertence ao container do React Select; o elemento editÃ¡vel Ã© o input interno.
-        const companySelect = this.page.locator('#select_company_id .react-select__indicator')
+        const companySelect = this.page.locator(
+            '#select_company_id .react-select__dropdown-indicator'
+        )
         await companySelect.click()
 
         // A busca no select deixa visÃ­vel apenas as empresas que correspondem ao texto.
@@ -24,7 +27,9 @@ export class Movies {
 
     private async selectYear(release_year: string) {
         // O id pertence ao container do React Select; o elemento editÃ¡vel Ã© o input interno.
-        const yearSelect = this.page.locator('#select_year .react-select__indicator')
+        const yearSelect = this.page.locator(
+            '#select_year .react-select__dropdown-indicator'
+        )
         await yearSelect.click()
 
         // A busca no select deixa visÃ­vel apenas as empresas que correspondem ao texto.
@@ -47,7 +52,24 @@ export class Movies {
         await this.page.getByRole('button', { name: 'Cadastrar' }).click()
     }
 
-    async create(title: string, overview: string, company: string, release_year: number) {
+    async selectCover(cover: string) {
+        await this.page.getByLabel('Poster').setInputFiles(`tests/support/fixtures/${cover}`)
+    }
+
+    async selectFeatured(featured: boolean) {
+        if (featured) {
+            await this.page.locator('.featured .react-switch').click()
+        }
+    }
+
+    async create({
+        title,
+        overview,
+        company,
+        release_year,
+        cover,
+        featured,
+    }: Movie) {
 
         await this.goForm()
         //$= É o operador de atributo que significa "termina com" 
@@ -58,6 +80,10 @@ export class Movies {
         await this.page.locator("#overview").fill(overview)
         await this.selectCompany(company)
         await this.selectYear(release_year.toString())
+
+        await this.selectCover(cover)
+
+        await this.selectFeatured(featured)
 
         await this.submit()
     }

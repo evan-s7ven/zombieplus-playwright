@@ -8,4 +8,8 @@ export class Toast {
     async haveText(message: string | RegExp) {
         await expect(this.page.locator('.toast').last()).toHaveText(message)
     }
+
+    async waitToDisappear() {
+        await expect(this.page.locator('.toast')).toHaveCount(0)
+    }
 }
