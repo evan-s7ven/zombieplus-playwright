@@ -10,3 +10,5 @@ node_modules/
 /tests/support/fixtures/constants.ts
 /tests/support/fixtures/movies.json
 /tests/support/fixtures/covers/movies/
+/.postman
+/postman
