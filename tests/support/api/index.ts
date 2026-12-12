@@ -1,0 +1,57 @@
+import { APIRequestContext, expect } from '@playwright/test';
+import { adminLogin, adminPassword } from "../fixtures/constants"
+import { Movie } from '../fixtures/constants';
+import { executeSQL } from '../database';
+
+
+export class Api {
+    private request: APIRequestContext
+    private token?: string
+
+    constructor(request: APIRequestContext) {
+        this.request = request
+    }
+
+    async setToken() {
+        const response = await this.request.post('http://localhost:3333/sessions', {
+            data: {
+                email: adminLogin,
+                password: adminPassword
+            }
+        })
+        expect(response.ok()).toBeTruthy()
+        const body = JSON.parse(await response.text())
+        this.token = body.token
+        //console.log(this.token)
+    }
+
+    async postMovie(movie: Movie) {
+        if (!this.token) {
+            throw new Error('Token ausente. Execute api.setToken() antes de cadastrar o filme.');
+        }
+
+        const result = await executeSQL(
+            `SELECT id FROM companies WHERE name = '${movie.company}'`
+        );
+
+        const companyId = result.length > 0
+            ? result[0].id
+            : 'a1981eeb-9031-4714-a2b4-1378fa226b1f'; //Netflix
+
+        const response = await this.request.post('http://localhost:3333/movies', {
+            headers: {
+                Accept: 'application/json, text/plain, */*',
+                Authorization: `Bearer ${this.token}`
+            },
+            multipart: {
+                title: movie.title,
+                overview: movie.overview,
+                company_id: companyId,
+                release_year: String(movie.release_year),
+                featured: String(movie.featured),
+            }
+
+        })
+        expect(response.ok()).toBeTruthy()
+    }
+}

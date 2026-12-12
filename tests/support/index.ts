@@ -3,6 +3,7 @@ import { Login } from './actions/Login'
 import { Toast } from './actions/Components'
 import { Movies } from './actions/Movies';
 import { Leads } from './actions/Leads'
+import { Api } from './api';
 
 type AppPage = Page & {
     landingPage: Leads;
@@ -11,7 +12,7 @@ type AppPage = Page & {
     toast: Toast;
 }
 
-export const test = base.extend<{ page: AppPage }>({
+export const test = base.extend<{ page: AppPage; api: Api }>({
     page: async ({ page }, use) => {
         const appPage = page as AppPage;
 
@@ -22,6 +23,9 @@ export const test = base.extend<{ page: AppPage }>({
 
         await use(appPage);
     },
+    api: async ({ request }, use) => {
+        await use(new Api(request));
+    }
 });
 
 export { expect } from '@playwright/test';

@@ -1,8 +1,9 @@
 import { test, expect } from '../support';
-import { pageUrlAdmin, adminLogin, adminPassword, text } from '../support/fixtures/constants';
+import { pageUrlAdmin, adminLogin, adminPassword } from '../support/fixtures/constants';
 import movies from '../support/fixtures/movies.json';
 import { Movie } from '../support/fixtures/constants';
 import { executeSQL } from '../support/database';
+
 
 const movieList = Object.values(movies);
 let movie: Movie
@@ -40,6 +41,12 @@ test('não deve poder cadastrar um filme duplicado', async ({ page }) => {
     //Duplicate
     await page.moviePage.create(movie)
     await page.toast.haveText(/já encontra-se cadastrado/)
+})
+
+test('não deve poder cadastrar um filme duplicado via API', async ({ api }) => {
+    await api.setToken()
+
+    await api.postMovie(movie)
 })
 
 test('não deve cadastrar quando os campos obrigatórios não são preenchidos', async ({ page }) => {
