@@ -43,8 +43,8 @@ test('não deve poder cadastrar um filme duplicado', async ({ page }) => {
     await page.toast.haveText(/já encontra-se cadastrado/)
 })
 
-test('não deve poder cadastrar um filme duplicado via API', async ({ page,api }) => {
-    await api.setToken()
+test('não deve poder cadastrar um filme duplicado via API', async ({ page, api }) => {
+
     await api.postMovie(movie)
 
     await page.loginPage.do(adminLogin, adminPassword)
@@ -53,7 +53,6 @@ test('não deve poder cadastrar um filme duplicado via API', async ({ page,api }
 })
 
 test('não deve cadastrar quando os campos obrigatórios não são preenchidos', async ({ page }) => {
-
     //To log in as an admin
     await page.loginPage.do(adminLogin, adminPassword)
 

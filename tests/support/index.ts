@@ -24,7 +24,9 @@ export const test = base.extend<{ page: AppPage; api: Api }>({
         await use(appPage);
     },
     api: async ({ request }, use) => {
-        await use(new Api(request));
+        const api = new Api(request)
+        await api.setToken()
+        await use(api)
     }
 });
 

@@ -25,18 +25,24 @@ export class Api {
         //console.log(this.token)
     }
 
-    async postMovie(movie: Movie) {
-        if (!this.token) {
-            throw new Error('Token ausente. Execute api.setToken() antes de cadastrar o filme.');
-        }
-
+    async getCompanyIdByName(companyName: string) {
         const result = await executeSQL(
-            `SELECT id FROM companies WHERE name = '${movie.company}'`
+            `SELECT id FROM companies WHERE name = '${companyName}'`
         );
 
         const companyId = result.length > 0
             ? result[0].id
             : 'a1981eeb-9031-4714-a2b4-1378fa226b1f'; //Netflix
+
+        return companyId
+    }
+
+    async postMovie(movie: Movie) {
+        if (!this.token) {
+            throw new Error('Token ausente. Execute api.setToken() antes de cadastrar o filme.');
+        }
+
+        const companyId = await this.getCompanyIdByName(movie.company)
 
         const response = await this.request.post('http://localhost:3333/movies', {
             headers: {
