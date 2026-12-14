@@ -6,6 +6,9 @@ import { executeSQL } from '../support/database';
 
 
 const movieList = Object.values(movies);
+const zombieMovies = movieList.filter(movie =>
+    movie.title.toLocaleLowerCase().includes('zumbi')
+)
 let movie: Movie
 
 test.beforeEach(async ({ page }) => {
@@ -15,7 +18,14 @@ test.beforeEach(async ({ page }) => {
 })
 
 test.afterEach(async () => {
-    await executeSQL(`DELETE FROM movies WHERE title = '${movie.title}'`);
+    if (movie) {
+        await executeSQL(`DELETE FROM movies WHERE title = '${movie.title}'`);
+    }
+    await Promise.all(
+        zombieMovies.map(({ title }) =>
+            executeSQL(`DELETE FROM movies WHERE title = '${title}'`)
+        )
+    )
 });
 
 test('deve poder cadastrar um novo filme', async ({ page }) => {
@@ -72,4 +82,17 @@ test('deve remover um filme cadastrado', async ({ page, api }) => {
 
     await page.popup.haveText(/removido/)
 
+})
+
+test('deve buscar pelo termo zumbi', async ({ page, api }) => {
+    await Promise.all(
+        zombieMovies.map(({ title }) =>
+            executeSQL(`DELETE FROM movies WHERE title = '${title}'`)
+        )
+    )
+    await Promise.all(zombieMovies.map(movie => api.postMovie(movie)))
+
+    await page.login.do(adminLogin, adminPassword)
+    await page.movie.search('zumbi')
+    await page.movie.shouldHaveSearchResults(zombieMovies)
 })

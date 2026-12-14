@@ -105,4 +105,21 @@ export class Movies {
         await this.page.getByRole('row',{name: title}).getByRole('button').click()
         await this.page.click('.confirm-removal')
     }
+
+    async search(target: string){
+        await this.page.getByPlaceholder('Busque pelo nome').fill(target)
+        await this.page.click('.actions button')
+    }
+
+    async shouldHaveSearchResults(expectedMovies: Movie[]) {
+        const movieRows = this.page.getByRole('row').filter({
+            has: this.page.getByRole('cell')
+        })
+
+        await expect(movieRows).toHaveCount(expectedMovies.length)
+
+        for (const { title } of expectedMovies) {
+            await expect(movieRows.filter({ hasText: title })).toHaveCount(1)
+        }
+    }
 }
