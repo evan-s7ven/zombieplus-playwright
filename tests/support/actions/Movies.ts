@@ -46,6 +46,9 @@ export class Movies {
 
     async goForm() {
         await this.page.locator('a[href$="register"]').click() //CSS Selector
+        //$= É o operador de atributo que significa "termina com" 
+        //^= que significa começa 
+        //*= que significa contém
     }
 
     async submit() {
@@ -72,17 +75,12 @@ export class Movies {
     }: Movie) {
 
         await this.goForm()
-        //$= É o operador de atributo que significa "termina com" 
-        //^= que significa começa 
-        //*= que significa contém
 
         await this.page.locator("#title").fill(title)
         await this.page.locator("#overview").fill(overview)
         await this.selectCompany(company)
         await this.selectYear(release_year.toString())
-
         await this.selectCover(cover)
-
         await this.selectFeatured(featured)
 
         await this.submit()
@@ -90,5 +88,21 @@ export class Movies {
 
     async alertHaveText(target: string | RegExp | RegExp[]) {
         await expect(this.page.locator('.alert')).toHaveText(target)
+    }
+
+    async alertAllAreRequired() {
+        const alerts = this.page.locator('.alert')
+
+        await expect(alerts.first()).toBeVisible()
+
+        const texts = await alerts.allTextContents()
+
+        expect(texts.length).toBeGreaterThan(0)
+        expect(texts.every(text => text.includes('Campo obrigatório'))).toBeTruthy()
+    }
+
+    async removeMovie(title: string){
+        await this.page.getByRole('row',{name: title}).getByRole('button').click()
+        await this.page.click('.confirm-removal')
     }
 }

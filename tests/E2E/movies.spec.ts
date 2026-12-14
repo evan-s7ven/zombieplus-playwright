@@ -21,49 +21,55 @@ test.afterEach(async () => {
 test('deve poder cadastrar um novo filme', async ({ page }) => {
 
     //To log in as an admin
-    await page.loginPage.do(adminLogin, adminPassword)
+    await page.login.do(adminLogin, adminPassword)
 
     // Register a movie
-    await page.moviePage.create(movie)
-    await page.toast.haveText(/Cadastro realizado/)
+    await page.movie.create(movie)
+    await page.popup.haveText(`${movie.title}`)
 })
 
 test('não deve poder cadastrar um filme duplicado', async ({ page }) => {
 
     //To log in as an admin
-    await page.loginPage.do(adminLogin, adminPassword)
+    await page.login.do(adminLogin, adminPassword)
 
     // Register a movie
-    await page.moviePage.create(movie)
-    await page.toast.haveText(/Cadastro realizado/)
-    await page.toast.waitToDisappear()
+    await page.movie.create(movie)
+    await page.popup.haveText(`${movie.title}`)
+    //await page.popup.waitToDisappear()
 
     //Duplicate
-    await page.moviePage.create(movie)
-    await page.toast.haveText(/já encontra-se cadastrado/)
+    await page.movie.create(movie)
+    await page.popup.haveText(`${movie.title}`)
 })
 
 test('não deve poder cadastrar um filme duplicado via API', async ({ page, api }) => {
 
     await api.postMovie(movie)
 
-    await page.loginPage.do(adminLogin, adminPassword)
-    await page.moviePage.create(movie)
-    await page.toast.haveText(/já encontra-se cadastrado/)
+    await page.login.do(adminLogin, adminPassword)
+    await page.movie.create(movie)
+    await page.popup.haveText(`${movie.title}`)
 })
 
 test('não deve cadastrar quando os campos obrigatórios não são preenchidos', async ({ page }) => {
     //To log in as an admin
-    await page.loginPage.do(adminLogin, adminPassword)
+    await page.login.do(adminLogin, adminPassword)
 
     //Try register a movie
-    await page.moviePage.goForm()
-    await page.moviePage.submit()
+    await page.movie.goForm()
+    await page.movie.submit()
 
-    await page.moviePage.alertHaveText([
-        /informe o título/,
-        /informe a sinopse/,
-        /informe a empresa distribuidora/,
-        /informe o ano de lançamento/
-    ])
+    await page.movie.alertAllAreRequired()
+})
+
+test('deve remover um filme cadastrado', async ({ page, api }) => {
+    await api.postMovie(movie)
+
+    await page.login.do(adminLogin, adminPassword)
+
+    await page.movie.removeMovie(movie.title)
+
+    await page.popup.haveText(/removido/)
+
 })

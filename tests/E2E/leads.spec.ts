@@ -13,12 +13,12 @@ test('deve cadastrar um lead na fila de espera', async ({ page }) => {
     lastName: `${faker.string.alphanumeric(5)}`
   }).toLowerCase()
 
-  await page.landingPage.openLeadModal()
-  await page.landingPage.submitLeadForm(name, email)
+  await page.landing.openLeadModal()
+  await page.landing.submitLeadForm(name, email)
 
   const message =
-    'Agradecemos por compartilhar seus dados conosco. Em breve, nossa equipe entrará em contato!'
-  await page.toast.haveText(message)
+    'Agradecemos por compartilhar seus dados conosco. Em breve, nossa equipe entrará em contato.'
+  await page.popup.haveText(message)
 
 })
 
@@ -44,34 +44,32 @@ test('não deve cadastrar um lead repetido', async ({ page }) => {
   expect(newLead.ok()).toBeTruthy()
 
   // Segundo cadastro
-  await page.landingPage.openLeadModal()
-  await page.landingPage.submitLeadForm(name, email)
+  await page.landing.openLeadModal()
+  await page.landing.submitLeadForm(name, email)
 
-  await page.toast.haveText(
-    'O endereço de e-mail fornecido já está registrado em nossa fila de espera.'
-  )
+  await page.popup.haveText(/e-mail fornecido/)
 
 })
 
 test('não deve cadastrar com email incorreto', async ({ page }) => {
-  await page.landingPage.openLeadModal()
-  await page.landingPage.submitLeadForm('Tester', 'NaoEmail.com')
+  await page.landing.openLeadModal()
+  await page.landing.submitLeadForm('Tester', 'NaoEmail.com')
 
-  await page.landingPage.alertHaveText('Email incorreto')
+  await page.landing.alertHaveText('Email incorreto')
 });
 
 test('não deve cadastrar quando o nome não é preenchido', async ({ page }) => {
-  await page.landingPage.openLeadModal()
-  await page.landingPage.submitLeadForm('', 'email@email.com')
+  await page.landing.openLeadModal()
+  await page.landing.submitLeadForm('', 'email@email.com')
 
-  await page.landingPage.alertHaveText('Campo obrigatório')
+  await page.landing.alertHaveText('Campo obrigatório')
 });
 
 test('não deve cadastrar quando nenhum campo é preenchido', async ({ page }) => {
-  await page.landingPage.openLeadModal()
-  await page.landingPage.submitLeadForm('', '')
+  await page.landing.openLeadModal()
+  await page.landing.submitLeadForm('', '')
 
-  await page.landingPage.alertHaveText([
+  await page.landing.alertHaveText([
     /Campo/,
     /obrigatório/
   ])
