@@ -1,9 +1,11 @@
 import { test, expect } from '../support';
 import { pageUrl } from '../support/fixtures/constants';
 import { faker } from '@faker-js/faker'
+import { executeSQL } from '../support/database';
 
 test.beforeEach(async ({ page }) => {
   await page.goto(pageUrl)
+  await executeSQL(`DELETE FROM leads`);
 })
 
 test('deve cadastrar um lead na fila de espera', async ({ page }) => {

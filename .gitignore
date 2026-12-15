@@ -12,3 +12,4 @@ node_modules/
 /tests/support/fixtures/covers/movies/
 /.postman
 /postman
+/debug.log
