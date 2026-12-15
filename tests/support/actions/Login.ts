@@ -1,5 +1,5 @@
 import { expect, Page } from '@playwright/test'
-import { AdminMoviesPage } from '../fixtures/constants'
+import { AdminMoviesPage, AdminTvShowsPage } from '../fixtures/constants'
 
 
 export class Login {
@@ -13,6 +13,11 @@ export class Login {
         await this.visit()
         await this.submit(login, password)
         await this.isLoggedIn('Admin')
+    }
+
+    async goTvShows(){
+        await this.page.goto(AdminTvShowsPage)
+        await expect(this.page).toHaveURL(AdminTvShowsPage)
     }
 
     async visit() {

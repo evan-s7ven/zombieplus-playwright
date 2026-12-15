@@ -1,6 +1,6 @@
 import { APIRequestContext, expect } from '@playwright/test';
 import { adminLogin, adminPassword } from "../fixtures/constants"
-import { Movie } from '../fixtures/constants';
+import { Movie, Tvshow } from '../fixtures/constants';
 import { executeSQL } from '../database';
 
 
@@ -55,6 +55,31 @@ export class Api {
                 company_id: companyId,
                 release_year: String(movie.release_year),
                 featured: String(movie.featured),
+            }
+
+        })
+        expect(response.ok()).toBeTruthy()
+    }
+
+    async postTvShow(tvshow: Tvshow) {
+        if (!this.token) {
+            throw new Error('Token ausente. Execute api.setToken() antes de cadastrar o filme.');
+        }
+
+        const companyId = await this.getCompanyIdByName(tvshow.company)
+
+        const response = await this.request.post('http://localhost:3333/tvshows', {
+            headers: {
+                Accept: 'application/json, text/plain, */*',
+                Authorization: `Bearer ${this.token}`
+            },
+            multipart: {
+                title: tvshow.title,
+                overview: tvshow.overview,
+                company_id: companyId,
+                release_year: String(tvshow.release_year),
+                seasons: String(tvshow.season),
+                featured: String(tvshow.featured),
             }
 
         })

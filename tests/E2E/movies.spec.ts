@@ -1,4 +1,4 @@
-import { test, expect } from '../support';
+import { test } from '../support';
 import { pageUrlAdmin, adminLogin, adminPassword } from '../support/fixtures/constants';
 import movies from '../support/fixtures/movies.json';
 import { Movie } from '../support/fixtures/constants';
