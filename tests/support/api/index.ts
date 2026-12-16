@@ -2,18 +2,20 @@ import { APIRequestContext, expect } from '@playwright/test';
 import { adminLogin, adminPassword } from "../fixtures/constants"
 import { Movie, Tvshow } from '../fixtures/constants';
 import { executeSQL } from '../database';
-
+import 'dotenv/config'
 
 export class Api {
     private request: APIRequestContext
+    private baseApi?: string
     private token?: string
 
     constructor(request: APIRequestContext) {
         this.request = request
+        this.baseApi = process.env.BASE_API
     }
 
     async setToken() {
-        const response = await this.request.post('http://localhost:3333/sessions', {
+        const response = await this.request.post(this.baseApi + '/sessions', {
             data: {
                 email: adminLogin,
                 password: adminPassword
@@ -44,7 +46,7 @@ export class Api {
 
         const companyId = await this.getCompanyIdByName(movie.company)
 
-        const response = await this.request.post('http://localhost:3333/movies', {
+        const response = await this.request.post(this.baseApi + '/movies', {
             headers: {
                 Accept: 'application/json, text/plain, */*',
                 Authorization: `Bearer ${this.token}`
@@ -68,7 +70,7 @@ export class Api {
 
         const companyId = await this.getCompanyIdByName(tvshow.company)
 
-        const response = await this.request.post('http://localhost:3333/tvshows', {
+        const response = await this.request.post(this.baseApi + '/tvshows', {
             headers: {
                 Accept: 'application/json, text/plain, */*',
                 Authorization: `Bearer ${this.token}`

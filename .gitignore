@@ -11,5 +11,6 @@ node_modules/
 /tests/support/fixtures/movies.json
 /tests/support/fixtures/covers/movies/
 /.postman
+/.env
 /postman
 /debug.log
