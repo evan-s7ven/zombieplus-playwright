@@ -24,7 +24,6 @@ export class Api {
         expect(response.ok()).toBeTruthy()
         const body = JSON.parse(await response.text())
         this.token = body.token
-        //console.log(this.token)
     }
 
     async getCompanyIdByName(companyName: string) {
